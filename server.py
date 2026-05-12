@@ -3,8 +3,8 @@ import socketserver
 import json
 import os
 
-PORT = 3000
-DATA_FILE = "data.json"
+PORT = int(os.environ.get('PORT', 3000))
+DATA_FILE = os.environ.get('DATA_FILE', 'data.json')
 
 # Initialize data.json with an empty array if it doesn't exist
 if not os.path.exists(DATA_FILE):
