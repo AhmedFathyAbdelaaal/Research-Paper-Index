@@ -5,6 +5,7 @@ import os
 
 PORT = int(os.environ.get('PORT', 3000))
 DATA_FILE = os.environ.get('DATA_FILE', 'data.json')
+ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'captionato')
 
 # Initialize data.json with an empty array if it doesn't exist
 if not os.path.exists(DATA_FILE):
@@ -29,6 +30,13 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
 
     def do_POST(self):
         if self.path == '/api/papers':
+            if self.headers.get('X-Admin-Password') != ADMIN_PASSWORD:
+                self.send_response(401)
+                self.send_header('Content-type', 'text/plain')
+                self.end_headers()
+                self.wfile.write(b'Unauthorized')
+                return
+
             content_length = int(self.headers['Content-Length'])
             post_data = self.rfile.read(content_length)
             

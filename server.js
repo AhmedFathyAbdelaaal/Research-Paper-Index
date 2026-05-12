@@ -4,6 +4,7 @@ const path = require('path');
 
 const PORT = process.env.PORT || 3000;
 const DATA_FILE = process.env.DATA_FILE || path.join(__dirname, 'data.json');
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'captionato';
 
 // Initialize data.json with an empty array if it doesn't exist
 if (!fs.existsSync(DATA_FILE)) {
@@ -27,6 +28,12 @@ const server = http.createServer((req, res) => {
 
     // API Endpoint: Save papers
     if (req.url === '/api/papers' && req.method === 'POST') {
+        if (req.headers['x-admin-password'] !== ADMIN_PASSWORD) {
+            res.writeHead(401);
+            res.end('Unauthorized');
+            return;
+        }
+
         let body = '';
         req.on('data', chunk => {
             body += chunk.toString();

@@ -24,14 +24,34 @@ async function initData() {
 }
 
 async function save() {
+  let pwd = localStorage.getItem('db-pwd');
+  if (!pwd) {
+    pwd = prompt('Enter admin password to save changes:');
+    if (!pwd) { toast('Save cancelled.'); return; }
+  }
+
   try {
     const res = await fetch('/api/papers', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Admin-Password': pwd
+      },
       body: JSON.stringify(papers)
     });
+
+    if (res.status === 401) {
+      localStorage.removeItem('db-pwd');
+      toast('Incorrect password.');
+      console.warn('Unauthorized to save.');
+      return;
+    }
+
     if (!res.ok) {
       console.warn('Failed to save to server.');
+      toast('Failed to save.');
+    } else {
+      localStorage.setItem('db-pwd', pwd);
     }
   } catch (e) {
     console.warn('Failed to connect to local server to save data.', e);
