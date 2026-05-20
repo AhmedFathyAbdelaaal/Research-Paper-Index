@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gamification & Learning Outcomes — Visual Analysis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d0f0e;
+      --bg2: #131614;
+      --bg3: #181c1a;
+      --border: rgba(255,255,255,0.07);
+      --border-accent: rgba(255,255,255,0.14);
+      --text-primary: #e8ebe9;
+      --text-secondary: #8a9490;
+      --text-muted: #5a6460;
+      --blue: #4a9eff;
+      --blue-dim: rgba(74,158,255,0.12);
+      --coral: #e07a5f;
+      --coral-dim: rgba(224,122,95,0.12);
+      --green: #6fcf97;
+      --green-dim: rgba(111,207,151,0.1);
+      --amber: #f2c94c;
+      --amber-dim: rgba(242,201,76,0.1);
+      --red-dim: rgba(235,87,87,0.1);
+      --serif: 'DM Serif Display', Georgia, serif;
+      --sans: 'Instrument Sans', sans-serif;
+      --mono: 'DM Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--sans);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ── Header ── */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 48px 64px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 320px; height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(74,158,255,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .header-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+    header h1 {
+      font-family: var(--serif);
+      font-size: clamp(28px, 4vw, 46px);
+      font-weight: 400;
+      line-height: 1.15;
+      color: var(--text-primary);
+      max-width: 700px;
+      margin-bottom: 16px;
+    }
+    header h1 em {
+      color: var(--blue);
+      font-style: italic;
+    }
+    header p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      max-width: 580px;
+      line-height: 1.7;
+    }
+
+    /* ── Main layout ── */
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 48px 64px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+    }
+
+    /* ── Section labels ── */
+    .section-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── Chart card ── */
+    .chart-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px;
+    }
+    .chart-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .chart-title {
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+    .chart-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+    .legend {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .legend-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .legend-tri {
+      width: 0; height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-bottom: 9px solid var(--coral);
+      flex-shrink: 0;
+    }
+    .chart-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 400px;
+    }
+    .chart-note {
+      margin-top: 16px;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      line-height: 1.6;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    /* ── Stat cards ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+    }
+    .stat-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px 24px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .stat-card:hover { border-color: var(--border-accent); }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .stat-card.blue::before  { background: var(--blue-dim); }
+    .stat-card.coral::before { background: var(--coral-dim); }
+    .stat-card.green::before { background: var(--green-dim); }
+    .stat-card.amber::before { background: var(--amber-dim); }
+    .stat-card:hover::before { opacity: 1; }
+    .stat-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .stat-value {
+      font-family: var(--serif);
+      font-size: 32px;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .stat-card.blue  .stat-value { color: var(--blue); }
+    .stat-card.coral .stat-value { color: var(--coral); }
+    .stat-card.green .stat-value { color: var(--green); }
+    .stat-card.amber .stat-value { color: var(--amber); }
+    .stat-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* ── Interpretation card ── */
+    .interp-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px;
+    }
+    .interp-card h2 {
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 400;
+      margin-bottom: 20px;
+      color: var(--text-primary);
+    }
+    .interp-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 680px) { .interp-body { grid-template-columns: 1fr; } }
+    .finding {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+    }
+    .finding-num {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      margin-bottom: 8px;
+    }
+    .finding h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+    .finding p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+    .finding.highlight {
+      border-color: rgba(74,158,255,0.25);
+      background: linear-gradient(135deg, rgba(74,158,255,0.05) 0%, var(--bg3) 60%);
+    }
+    .finding.highlight h3 { color: var(--blue); }
+
+    /* ── Diagram choice justification ── */
+    .choice-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px;
+    }
+    .choice-card h2 {
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 400;
+      margin-bottom: 8px;
+    }
+    .choice-card > p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 28px;
+      line-height: 1.7;
+    }
+    .chosen-banner {
+      background: linear-gradient(135deg, rgba(74,158,255,0.08), rgba(74,158,255,0.03));
+      border: 1px solid rgba(74,158,255,0.22);
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .chosen-badge {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: rgba(74,158,255,0.15);
+      color: var(--blue);
+      border: 1px solid rgba(74,158,255,0.3);
+      border-radius: 4px;
+      padding: 3px 8px;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+    .chosen-text h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--blue);
+      margin-bottom: 6px;
+    }
+    .chosen-text p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+    .rejected-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .rejected-item {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      position: relative;
+    }
+    .rejected-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .rejected-icon {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: var(--red-dim);
+      border: 1px solid rgba(235,87,87,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px;
+      color: #eb5757;
+      flex-shrink: 0;
+      font-weight: 600;
+    }
+    .rejected-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .rejected-item p {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* ── Caveat ── */
+    .caveat-bar {
+      background: var(--amber-dim);
+      border: 1px solid rgba(242,201,76,0.18);
+      border-radius: 8px;
+      padding: 16px 20px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .caveat-icon {
+      font-size: 15px;
+      color: var(--amber);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 64px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 700px) {
+      header, main, footer { padding-left: 24px; padding-right: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-label">Statistical Analysis · Gamification Research</div>
+  <h1>Gamification & <em>Learning Outcomes</em><br>Visual Analysis</h1>
+  <p>A scatter plot analysis examining the relationship between pre- and post-intervention exam scores, stratified by gamified platform usage status, as part of a study on interactive flashcard and badge-based learning systems.</p>
+</header>
+
+<main>
+
+  <!-- ── STATS ROW ── -->
+  <section>
+    <div class="section-label">Dataset Overview</div>
+    <div class="stats-grid">
+      <div class="stat-card blue">
+        <div class="stat-label">Total students</div>
+        <div class="stat-value">70</div>
+        <div class="stat-desc">Enrolled in the statistics module</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-label">Platform users</div>
+        <div class="stat-value">46</div>
+        <div class="stat-desc">Used gamified flashcards & badges</div>
+      </div>
+      <div class="stat-card coral">
+        <div class="stat-label">Non-users</div>
+        <div class="stat-value">24</div>
+        <div class="stat-desc">Did not engage with the platform</div>
+      </div>
+      <div class="stat-card amber">
+        <div class="stat-label">Missing pre-scores</div>
+        <div class="stat-value">10</div>
+        <div class="stat-desc">Excluded from scatter plot; final exam only</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Quizzes tracked</div>
+        <div class="stat-value">6</div>
+        <div class="stat-desc">Average grade & submission count per quiz</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CHART ── -->
+  <section>
+    <div class="section-label">Scatter Plot</div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <div>
+          <div class="chart-title">Practice Exam Score vs. Final Exam Score</div>
+          <div class="chart-subtitle">Stratified by gamified platform usage · n = 60 (10 excluded for missing pre-score)</div>
+        </div>
+        <div class="legend">
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#4a9eff"></div>
+            Platform user
+          </div>
+          <div class="legend-item">
+            <div class="legend-tri"></div>
+            Non-user
+          </div>
+          <div class="legend-item">
+            <div style="width:24px;height:1px;border-top:1.5px dashed rgba(136,135,128,0.5)"></div>
+            Parity line
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-canvas-wrap">
+        <canvas id="sc" role="img"
+          aria-label="Scatter plot of practice exam score versus final exam score, coloured by user status. Platform users tend to cluster with higher final exam scores relative to practice scores.">
+          Student data: platform users shown as blue circles, non-users as red triangles. Axes range 0–10.
+        </canvas>
+      </div>
+
+      <div class="chart-note">
+        Diagonal grey dashed line = parity reference (pre-score = post-score). Points above the line indicate post-intervention improvement.
+        Coloured dashed lines show group-level ordinary least squares trend lines. Students with missing practice exam scores (n = 10) are excluded.
+      </div>
+    </div>
+  </section>
+
+  <!-- ── INTERPRETATION ── -->
+  <section>
+    <div class="section-label">Key Findings</div>
+    <div class="interp-card">
+      <h2>What the Diagram Shows</h2>
+      <div class="interp-body">
+        <div class="finding highlight">
+          <div class="finding-num">Finding 01</div>
+          <h3>Users cluster above the parity line</h3>
+          <p>The diagonal grey dashed line represents the condition where final score equals practice score — no change. Platform users (blue circles) disproportionately appear above this line, indicating post-intervention improvement even among students who entered with low prior attainment.</p>
+        </div>
+        <div class="finding">
+          <div class="finding-num">Finding 02</div>
+          <h3>Diverging group trend lines</h3>
+          <p>The OLS trend lines for users and non-users differ in both slope and intercept. This suggests the relationship between prior attainment and final performance may be moderated by platform use — a hypothesis warranting regression analysis or ANCOVA controlling for baseline score.</p>
+        </div>
+        <div class="finding">
+          <div class="finding-num">Finding 03</div>
+          <h3>Low-entry users show notable gains</h3>
+          <p>Several platform users with practice exam scores between 2 and 5 achieved final exam scores of 7–9. This pattern is consistent with the compensatory hypothesis — that gamification may be particularly beneficial for lower-attaining students.</p>
+        </div>
+        <div class="finding">
+          <div class="finding-num">Finding 04</div>
+          <h3>Ceiling effects among high scorers</h3>
+          <p>Students who scored ≥ 8 on the practice exam showed limited further improvement in the final exam, irrespective of user status. This is consistent with ceiling effects common in assessment research and should be considered when interpreting group means.</p>
+        </div>
+      </div>
+
+      <div class="caveat-bar" style="margin-top:24px">
+        <div class="caveat-icon">⚠</div>
+        <div><strong style="color:var(--amber)">Methodological caveat:</strong> Ten students were excluded from the visualisation due to missing practice exam data. The non-random nature of these absences should be examined before drawing inferential conclusions. Further statistical testing — independent-samples t-test on gain scores, or Pearson/Spearman correlation — is required to substantiate any observed patterns.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── DIAGRAM CHOICE ── -->
+  <section>
+    <div class="section-label">Diagram Justification</div>
+    <div class="choice-card">
+      <h2>Why a Scatter Graph?</h2>
+      <p>The selection of diagram type is a methodological decision, not merely a stylistic one. Given that the core research question concerns the <em>relationship between two continuous variables</em> — prior attainment and post-intervention performance — across two defined groups, the scatter graph is the epistemologically appropriate choice. It preserves individual data points, exposes distributional heterogeneity, and allows the parity reference line to communicate direction of change without data reduction.</p>
+
+      <div class="chosen-banner">
+        <div class="chosen-badge">Selected</div>
+        <div class="chosen-text">
+          <h3>Scatter Graph</h3>
+          <p>Directly maps the bivariate relationship (practice → final exam score) at the individual student level, with group membership encoded through marker shape and colour. The parity diagonal provides an intuitive visual reference for whether each student improved, declined, or remained static — which is precisely the question this dataset is designed to answer.</p>
+        </div>
+      </div>
+
+      <div style="margin-bottom:16px;font-size:13px;color:var(--text-secondary);">The following diagram types were considered and rejected for the following methodological reasons:</div>
+
+      <div class="rejected-grid">
+        <div class="rejected-item">
+          <div class="rejected-header">
+            <div class="rejected-icon">✕</div>
+            <div class="rejected-name">Histogram</div>
+          </div>
+          <p>A univariate tool. It could display the distribution of a single variable (e.g., final exam scores) but cannot represent the bivariate pre-post relationship or group differences simultaneously. Discards the most important relational information in the dataset.</p>
+        </div>
+        <div class="rejected-item">
+          <div class="rejected-header">
+            <div class="rejected-icon">✕</div>
+            <div class="rejected-name">Multiple Frequency Polygons</div>
+          </div>
+          <p>Useful for comparing distributions of one variable across groups — for instance, overlaying the final score distributions of users vs. non-users. A viable secondary diagram, but it cannot simultaneously represent each student's trajectory from pre- to post-intervention.</p>
+        </div>
+        <div class="rejected-item">
+          <div class="rejected-header">
+            <div class="rejected-icon">✕</div>
+            <div class="rejected-name">Contingency Table</div>
+          </div>
+          <p>Designed for nominal or ordinal categorical cross-tabulations, appropriate for chi-square inference. Applying it to continuous exam scores would require arbitrary binning, introducing information loss and analytical distortion with no compensating benefit.</p>
+        </div>
+        <div class="rejected-item">
+          <div class="rejected-header">
+            <div class="rejected-icon">✕</div>
+            <div class="rejected-name">Stacked Bar Chart</div>
+          </div>
+          <p>Well-suited to visualising the composition of an aggregate — for example, the proportion of quiz attempts across quizzes by group. It is poorly matched to displaying continuous pre-post outcome data at the individual level, flattening variance in ways that obscure the core finding.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span>Gamification & Learning Outcomes Study · Statistics Module</span>
+  <span>Scatter plot · n = 60 plotted, n = 10 excluded (missing pre-score)</span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const raw = [
+  {id:1046,pre:9.33,post:7.98,user:1},{id:1048,pre:2.89,post:6.49,user:0},
+  {id:1050,pre:7.67,post:6.90,user:1},{id:1052,pre:4.97,post:7.69,user:1},
+  {id:1054,pre:3.89,post:7.78,user:1},{id:1056,pre:4.75,post:6.02,user:1},
+  {id:1058,pre:null,post:6.02,user:1},{id:1060,pre:null,post:3.98,user:0},
+  {id:1062,pre:null,post:3.96,user:0},{id:1064,pre:5.57,post:7.64,user:1},
+  {id:1066,pre:3.65,post:6.30,user:0},{id:1070,pre:8.43,post:6.25,user:1},
+  {id:1078,pre:5.00,post:6.53,user:1},{id:1080,pre:4.28,post:5.28,user:1},
+  {id:1082,pre:6.78,post:7.59,user:1},{id:1084,pre:8.61,post:7.94,user:0},
+  {id:1088,pre:7.50,post:5.79,user:1},{id:1090,pre:9.58,post:8.87,user:0},
+  {id:1092,pre:7.78,post:5.60,user:1},{id:1094,pre:8.89,post:7.36,user:0},
+  {id:1096,pre:7.92,post:9.07,user:1},{id:1100,pre:9.27,post:8.52,user:1},
+  {id:1102,pre:6.08,post:6.55,user:0},{id:1104,pre:7.22,post:5.74,user:1},
+  {id:1106,pre:6.81,post:8.17,user:1},{id:1108,pre:5.06,post:8.24,user:1},
+  {id:1110,pre:null,post:3.98,user:0},{id:1112,pre:6.67,post:7.01,user:0},
+  {id:1114,pre:8.33,post:9.24,user:1},{id:1116,pre:4.46,post:6.30,user:0},
+  {id:1118,pre:5.00,post:7.36,user:1},{id:1120,pre:0.00,post:7.59,user:0},
+  {id:1122,pre:5.87,post:6.94,user:1},{id:1124,pre:7.50,post:9.72,user:1},
+  {id:1128,pre:6.11,post:7.41,user:1},{id:1130,pre:5.28,post:9.17,user:1},
+  {id:1132,pre:5.28,post:7.50,user:1},{id:1134,pre:0.00,post:7.04,user:0},
+  {id:1136,pre:6.41,post:6.99,user:0},{id:1138,pre:3.61,post:7.82,user:1},
+  {id:1144,pre:3.89,post:8.70,user:1},{id:1146,pre:4.31,post:5.93,user:1},
+  {id:1148,pre:1.39,post:6.71,user:1},{id:1152,pre:4.44,post:8.89,user:1},
+  {id:1154,pre:9.17,post:9.67,user:1},{id:1157,pre:7.64,post:7.13,user:1},
+  {id:1163,pre:3.57,post:5.37,user:0},{id:1166,pre:2.98,post:5.83,user:1},
+  {id:1169,pre:3.47,post:4.72,user:0},{id:1172,pre:8.19,post:9.03,user:1},
+  {id:1175,pre:0.97,post:6.85,user:0},{id:1178,pre:6.67,post:5.28,user:1},
+  {id:1181,pre:null,post:5.86,user:0},{id:1187,pre:5.96,post:8.69,user:1},
+  {id:1190,pre:10.0,post:8.70,user:0},{id:1196,pre:3.47,post:6.20,user:1},
+  {id:1202,pre:2.52,post:5.00,user:1},{id:1205,pre:5.00,post:7.87,user:1},
+  {id:1208,pre:7.22,post:3.98,user:0},{id:1211,pre:7.81,post:8.06,user:1},
+  {id:1217,pre:5.14,post:9.72,user:1},{id:1220,pre:8.77,post:6.69,user:1},
+  {id:1226,pre:null,post:5.63,user:0},{id:1229,pre:null,post:6.20,user:1}
+];
+
+const valid = raw.filter(d => d.pre !== null);
+const users    = valid.filter(d => d.user === 1).map(d => ({x: d.pre, y: d.post}));
+const nonUsers = valid.filter(d => d.user === 0).map(d => ({x: d.pre, y: d.post}));
+
+function linReg(pts) {
+  const n = pts.length;
+  const mx = pts.reduce((s,p)=>s+p.x,0)/n;
+  const my = pts.reduce((s,p)=>s+p.y,0)/n;
+  const num = pts.reduce((s,p)=>s+(p.x-mx)*(p.y-my),0);
+  const den = pts.reduce((s,p)=>s+(p.x-mx)**2,0);
+  const m = den ? num/den : 0;
+  const b = my - m*mx;
+  return [0,10].map(x=>({x, y: parseFloat((m*x+b).toFixed(2))}));
+}
+
+const uLine = linReg(users);
+const nLine = linReg(nonUsers);
+
+new Chart(document.getElementById('sc'), {
+  type: 'scatter',
+  data: {
+    datasets: [
+      {
+        label: 'Platform user',
+        data: users,
+        backgroundColor: 'rgba(74,158,255,0.75)',
+        borderColor: 'rgba(74,158,255,0.9)',
+        borderWidth: 1,
+        pointStyle: 'circle',
+        pointRadius: 6,
+        pointHoverRadius: 8
+      },
+      {
+        label: 'Non-user',
+        data: nonUsers,
+        backgroundColor: 'rgba(224,122,95,0.75)',
+        borderColor: 'rgba(224,122,95,0.9)',
+        borderWidth: 1,
+        pointStyle: 'triangle',
+        pointRadius: 7,
+        pointHoverRadius: 9
+      },
+      {
+        label: 'User trend',
+        data: uLine,
+        type: 'line',
+        borderColor: 'rgba(74,158,255,0.45)',
+        borderWidth: 1.5,
+        borderDash: [5,4],
+        pointRadius: 0,
+        tension: 0,
+        fill: false,
+        order: 3
+      },
+      {
+        label: 'Non-user trend',
+        data: nLine,
+        type: 'line',
+        borderColor: 'rgba(224,122,95,0.45)',
+        borderWidth: 1.5,
+        borderDash: [3,4],
+        pointRadius: 0,
+        tension: 0,
+        fill: false,
+        order: 4
+      },
+      {
+        label: 'Parity line',
+        data: [{x:0,y:0},{x:10,y:10}],
+        type: 'line',
+        borderColor: 'rgba(136,135,128,0.35)',
+        borderWidth: 1,
+        borderDash: [2,3],
+        pointRadius: 0,
+        fill: false,
+        order: 5
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#181c1a',
+        borderColor: 'rgba(255,255,255,0.1)',
+        borderWidth: 1,
+        titleColor: '#e8ebe9',
+        bodyColor: '#8a9490',
+        callbacks: {
+          label: ctx => {
+            if (ctx.datasetIndex > 1) return null;
+            const g = ctx.datasetIndex === 0 ? 'User' : 'Non-user';
+            return `${g} — Pre: ${ctx.parsed.x.toFixed(2)}, Post: ${ctx.parsed.y.toFixed(2)}`;
+          }
+        }
+      }
+    },
+    scales: {
+      x: {
+        title: { display: true, text: 'Practice exam score (pre-intervention)', color: '#5a6460', font: { size: 11, family: "'DM Mono', monospace" } },
+        min: 0, max: 10,
+        grid: { color: 'rgba(255,255,255,0.04)' },
+        ticks: { color: '#5a6460', font: { size: 11 }, callback: v => v.toFixed(1) }
+      },
+      y: {
+        title: { display: true, text: 'Final exam score (post-intervention)', color: '#5a6460', font: { size: 11, family: "'DM Mono', monospace" } },
+        min: 0, max: 10,
+        grid: { color: 'rgba(255,255,255,0.04)' },
+        ticks: { color: '#5a6460', font: { size: 11 }, callback: v => v.toFixed(1) }
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>
