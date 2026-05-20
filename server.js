@@ -54,6 +54,12 @@ const server = http.createServer((req, res) => {
 
     // Static File Serving
     let filePath = path.join(__dirname, req.url === '/' ? 'index.html' : req.url);
+    
+    // If there is no file extension, append .html so clean URLs work
+    if (!path.extname(filePath)) {
+        filePath += '.html';
+    }
+
     const extname = String(path.extname(filePath)).toLowerCase();
     const mimeTypes = {
         '.html': 'text/html',
