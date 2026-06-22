@@ -1,5 +1,6 @@
 # Ignore the local dataset so personal database entries aren't pushed to GitHub
 data.json
+import_batch.json
 
 # Node modules
 node_modules/

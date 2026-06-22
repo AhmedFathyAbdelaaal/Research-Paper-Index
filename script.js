@@ -314,6 +314,67 @@ function deletePaper(id) {
   toast('Paper deleted.');
 }
 
+// ── BULK IMPORT ───────────────────────────────────────────────────────────
+function openImportModal() {
+  document.getElementById('import-textarea').value = '';
+  document.getElementById('import-modal').classList.add('open');
+}
+
+function closeImportModal() {
+  document.getElementById('import-modal').classList.remove('open');
+}
+
+function importBackdropClose(e) {
+  if (e.target === document.getElementById('import-modal')) closeImportModal();
+}
+
+function doImport() {
+  const raw = document.getElementById('import-textarea').value.trim();
+  if (!raw) { toast('Paste some JSON first.'); return; }
+
+  let arr;
+  try {
+    arr = JSON.parse(raw);
+  } catch (err) {
+    toast('Invalid JSON: ' + err.message);
+    return;
+  }
+
+  // Accept a single object or an array of objects
+  if (!Array.isArray(arr)) {
+    if (arr && typeof arr === 'object') arr = [arr];
+    else { toast('JSON must be an array of paper objects.'); return; }
+  }
+
+  const existingTitles = new Set(papers.map(p => (p.title || '').trim().toLowerCase()));
+  let added = 0, skipped = 0;
+
+  arr.forEach(item => {
+    if (!item || typeof item !== 'object' || !item.title || !String(item.title).trim()) {
+      skipped++;
+      return;
+    }
+    const key = String(item.title).trim().toLowerCase();
+    if (existingTitles.has(key)) { skipped++; return; }
+
+    // Only copy known fields; ignore any incoming id so we never collide
+    const entry = {};
+    fields.forEach(f => { entry[f] = item[f] != null ? item[f] : ''; });
+    const rel = parseInt(entry.relevance);
+    entry.relevance = Number.isNaN(rel) ? '' : rel;
+    entry.id = nextId++;
+
+    papers.unshift(entry);
+    existingTitles.add(key);
+    added++;
+  });
+
+  if (added > 0) save();
+  applyFilters();
+  closeImportModal();
+  toast(`Imported ${added} paper${added !== 1 ? 's' : ''}` + (skipped ? `, skipped ${skipped} (duplicate/invalid).` : '.'));
+}
+
 // ── CSV EXPORT ────────────────────────────────────────────────────────────
 function exportCSV() {
   const headers = ['Title','Authors','Date','Publication Venue','Where You Found It',

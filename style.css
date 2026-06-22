@@ -583,3 +583,35 @@
   }
 
   .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* ── IMPORT MODAL ── */
+  .import-help {
+    font-family: var(--font-body);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text2);
+    margin: 0 0 14px;
+  }
+  .import-help strong { color: var(--text); font-weight: 600; }
+
+  .import-textarea {
+    width: 100%;
+    min-height: 300px;
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 14px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text);
+    resize: vertical;
+    white-space: pre;
+    overflow-wrap: normal;
+    overflow-x: auto;
+  }
+  .import-textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .import-textarea::placeholder { color: var(--text3); }

@@ -23,6 +23,10 @@
       <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
       Export CSV
     </button>
+    <button class="btn" onclick="openImportModal()">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Import
+    </button>
     <button class="btn btn-accent" onclick="openModal()">
       <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       Add paper
@@ -261,6 +265,37 @@
     <div class="modal-footer">
       <button class="btn" onclick="closeModal()">Cancel</button>
       <button class="btn btn-accent" onclick="savePaper()">Save paper</button>
+    </div>
+  </div>
+</div>
+
+<!-- IMPORT MODAL -->
+<div class="modal-backdrop" id="import-modal" onclick="importBackdropClose(event)">
+  <div class="modal">
+    <div class="modal-title">
+      <span>Bulk import papers</span>
+      <button class="modal-close" onclick="closeImportModal()">&#x2715;</button>
+    </div>
+    <p class="import-help">
+      Paste a <strong>JSON array</strong> of paper objects below. Each object may use any of the
+      standard fields (title, authors, date, venue, keywords, summary, &hellip;). New IDs are assigned
+      automatically, and any entry whose <strong>title already exists</strong> in your index is skipped,
+      so re-importing is safe. Saving requires your admin password.
+    </p>
+    <textarea id="import-textarea" class="import-textarea" spellcheck="false"
+      placeholder='[
+  {
+    "title": "Example paper title",
+    "authors": "Smith, J., Doe, A.",
+    "date": "2025",
+    "venue": "Journal of Things",
+    "keywords": "one, two, three",
+    "summary": "What the paper does..."
+  }
+]'></textarea>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeImportModal()">Cancel</button>
+      <button class="btn btn-accent" onclick="doImport()">Import papers</button>
     </div>
   </div>
 </div>
